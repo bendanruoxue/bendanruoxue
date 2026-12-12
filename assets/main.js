@@ -446,24 +446,46 @@
   var captionText = document.getElementById("captionText");
   var activeLine = -1;
 
-  // char: true 的行逐字弹出，节奏按这句的时长摊开
+  // char 的三种写法：
+  //   char: true              → 整句逐字蹦
+  //   char: "大！笨！蛋！"     → 只有这几个字逐字蹦，前面正常出现
+  //   不写                     → 整句一起出现
   function paintLine(line) {
     captionText.textContent = "";
 
-    if (!line.char) {
-      captionText.textContent = line.text;
+    var text = line.text;
+    var mode = line.char;
+
+    if (!mode) {
+      captionText.textContent = text;
       return;
     }
 
-    var chars = line.text.split("");
-    var span = Math.max(0.4, line.end - line.t);
-    var step = Math.min(0.2, span / (chars.length + 3));
+    var whole = "";
+    var tail = text.split("");
 
-    for (var i = 0; i < chars.length; i++) {
+    if (typeof mode === "string" && mode.length) {
+      var at = text.indexOf(mode);
+      if (at > -1) {
+        whole = text.slice(0, at);
+        tail = mode.split("");
+      }
+    }
+
+    // 前半句先整段出来
+    if (whole) captionText.appendChild(document.createTextNode(whole));
+
+    // 后半句按字数比例摊到这句的剩余时长里，会自动对齐语速
+    var span = Math.max(0.4, line.end - line.t);
+    var perChar = span / Math.max(1, text.length);
+    var startAt = whole.length * perChar;
+    var step = Math.min(0.26, perChar);
+
+    for (var i = 0; i < tail.length; i++) {
       var s = document.createElement("span");
       s.className = "cap-ch";
-      s.textContent = chars[i];
-      s.style.animationDelay = (i * step).toFixed(3) + "s";
+      s.textContent = tail[i];
+      s.style.animationDelay = (startAt + i * step).toFixed(3) + "s";
       captionText.appendChild(s);
     }
   }
