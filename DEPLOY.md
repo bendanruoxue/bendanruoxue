@@ -125,12 +125,15 @@ node tools/inline.mjs
 | 换语音文件 | 替换 `assets/audio/christmas-wish.m4a`（保持同名最省事） |
 | 字幕文字 | `assets/voice-lines.js` 里每条的 `text` |
 | 字幕出现时间 | `assets/voice-lines.js` 里每条的 `t` / `end`（单位：秒） |
+| 某句改成逐字蹦出 | 在那一条加上 `char: true`（最后一句已经是） |
 | 开关上的文字 | `index.html` 里 `#voice` 的 `data-label-*` 属性 |
 | 信纸上的四句话 | `index.html` 里的 `.l1` ~ `.l4` |
 | 三张卡片 | `index.html` 里的 `.card` |
 | 整体配色 | `assets/style.css` 顶部 `:root` 的颜色变量 |
 
 字幕时间轴是用语音识别拿到词级时间、再对齐到真实停顿点标出来的，所以每句都在开口那一刻出现。如果哪句文字听错了，直接改 `text` 就行，不用动时间。
+
+**关于逐字弹出**：`char: true` 的那条会拆成单个字，按这句的时长自动摊开节奏（每个字之间约 0.2 秒），暂停时字符动画也一起停住。想调整快慢，改那句的 `t` / `end` 跨度即可，字与字的速度会自动跟着变。
 
 改完记得重新生成单文件版。
 
