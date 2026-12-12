@@ -560,6 +560,53 @@
   }
 
   /* ---------------------------------------------------------
+     点击图片放大
+     --------------------------------------------------------- */
+
+  var lightbox = document.getElementById("lightbox");
+  var lightboxImg = document.getElementById("lightboxImg");
+  var lightboxClose = document.getElementById("lightboxClose");
+
+  if (lightbox && lightboxImg && lightboxClose) {
+    var openLightbox = function (src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || "";
+      lightbox.classList.add("show");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.classList.add("lb-open");
+    };
+
+    var closeLightbox = function () {
+      lightbox.classList.remove("show");
+      lightbox.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("lb-open");
+      window.setTimeout(function () {
+        if (!lightbox.classList.contains("show")) lightboxImg.src = "";
+      }, 320);
+    };
+
+    var shots = document.querySelectorAll(".shot-btn");
+    for (var s = 0; s < shots.length; s++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          var img = btn.querySelector("img");
+          openLightbox(btn.getAttribute("data-full"), img ? img.alt : "");
+        });
+      })(shots[s]);
+    }
+
+    lightboxClose.addEventListener("click", closeLightbox);
+
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && lightbox.classList.contains("show")) closeLightbox();
+    });
+  }
+
+  /* ---------------------------------------------------------
      页面从后台回来时，别让动画卡住
      --------------------------------------------------------- */
 

@@ -67,16 +67,34 @@ if (await exists(AUDIO_REF)) {
 // 字幕时间轴也内联进去，否则单文件版没有字幕
 const linesJs = await read("assets/voice-lines.js");
 
+// 信件原图也内嵌，单文件版离线也能翻看
+const IMG_DIR = "assets/images";
+let imgNote = "";
+if (await exists(IMG_DIR)) {
+  const { readdir } = await import("node:fs/promises");
+  const files = (await readdir(join(root, IMG_DIR))).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+  let total = 0;
+
+  for (const f of files) {
+    const bytes = await readFile(join(root, IMG_DIR, f));
+    total += bytes.length;
+    const mime = /\.png$/i.test(f) ? "image/png" : /\.webp$/i.test(f) ? "image/webp" : "image/jpeg";
+    body = body.split(`assets/images/${f}`).join(`data:${mime};base64,${bytes.toString("base64")}`);
+  }
+
+  imgNote = `含图片 ${files.length} 张 ${Math.round(total / 1024)} KB`;
+}
+
 const out = body
   .replace(cssTag, `<style>\n${css}\n</style>`)
   .replace(linesTag, `<script>\n${linesJs}\n</script>`)
   .replace(jsTag, `<script>\n${js.replace(/<\/script/gi, "<\\/script")}\n</script>`)
 
-if (out.includes("assets/audio/") || out.includes('src="assets/')) {
+if (out.includes("assets/audio/") || out.includes("assets/images/") || out.includes('src="assets/')) {
   throw new Error("还有外部资源没内联，单文件版会缺东西");
 }
 
 await writeFile(join(root, "standalone.html"), out, "utf8");
 
 const kb = Math.round(Buffer.byteLength(out) / 1024);
-console.log(`standalone.html 已生成，${kb} KB（单文件，可离线打开，${audioNote}）`);
+console.log(`standalone.html 已生成，${kb} KB（单文件，可离线打开，${audioNote}${imgNote ? "，" + imgNote : ""}）`);
