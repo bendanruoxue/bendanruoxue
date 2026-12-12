@@ -1022,9 +1022,18 @@ window.VOICE_LINES = [
   { t: 18.90, end: 22.74, text: "都能天天开心，平安顺遂" },
   { t: 22.74, end: 26.14, text: "考试的话，那就蒙的全对" },
   { t: 26.14, end: 27.97, text: "考的全会" },
-  { t: 27.97, end: 33.05, text: "虽然我现在不在你的身边，但是这句话一直都在" },
-  // char: 只有引号里这几个字逐字蹦，前面那半句整句出现
-  { t: 33.05, end: 36.67, text: "你在我这永远都是个大！笨！蛋！", char: "大！笨！蛋！" },
+  { t: 27.97, end: 33.55, text: "虽然我现在不在你的身边，但是这句话一直都在" },
+  // beats：每个字按音频里真实的起音时间出现（从波形包络量出来的）
+  //   大 35.38s / 笨 35.75s / 蛋 36.15s，字与字之间有声 0.20s 的停顿
+  {
+    t: 33.55, end: 36.67,
+    text: "你在我这永远都是个大！笨！蛋！",
+    beats: [
+      { text: "大！", t: 35.38 },
+      { text: "笨！", t: 35.75 },
+      { text: "蛋！", t: 36.15 },
+    ],
+  },
 ];
 
 </script>
@@ -1477,17 +1486,34 @@ window.VOICE_LINES = [
   var captionText = document.getElementById("captionText");
   var activeLine = -1;
 
-  // char 的三种写法：
-  //   char: true              → 整句逐字蹦
-  //   char: "大！笨！蛋！"     → 只有这几个字逐字蹦，前面正常出现
-  //   不写                     → 整句一起出现
+  // 三种写法：
+  //   beats: [{text:"大！",t:35.38}, ...]  → 每个字按音频真实发音时刻出现（最准）
+  //   char: "大！笨！蛋！"                  → 这几个字按字数均摊
+  //   char: true                            → 整句均摊
+  //   都不写                                 → 整句一起出现
   function paintLine(line) {
     captionText.textContent = "";
 
     var text = line.text;
-    var mode = line.char;
 
-    if (!mode) {
+    // 一、按真实起音时间逐字
+    if (Array.isArray(line.beats) && line.beats.length) {
+      var first = text.indexOf(line.beats[0].text);
+      var head = first > 0 ? text.slice(0, first) : "";
+      if (head) captionText.appendChild(document.createTextNode(head));
+
+      for (var k = 0; k < line.beats.length; k++) {
+        var beat = line.beats[k];
+        var bs = document.createElement("span");
+        bs.className = "cap-ch";
+        bs.textContent = beat.text;
+        bs.style.animationDelay = Math.max(0, beat.t - line.t).toFixed(3) + "s";
+        captionText.appendChild(bs);
+      }
+      return;
+    }
+
+    if (!line.char) {
       captionText.textContent = text;
       return;
     }
@@ -1495,18 +1521,18 @@ window.VOICE_LINES = [
     var whole = "";
     var tail = text.split("");
 
-    if (typeof mode === "string" && mode.length) {
-      var at = text.indexOf(mode);
+    if (typeof line.char === "string" && line.char.length) {
+      var at = text.indexOf(line.char);
       if (at > -1) {
         whole = text.slice(0, at);
-        tail = mode.split("");
+        tail = line.char.split("");
       }
     }
 
     // 前半句先整段出来
     if (whole) captionText.appendChild(document.createTextNode(whole));
 
-    // 后半句按字数比例摊到这句的剩余时长里，会自动对齐语速
+    // 后半句按字数比例摊到这句的剩余时长里
     var span = Math.max(0.4, line.end - line.t);
     var perChar = span / Math.max(1, text.length);
     var startAt = whole.length * perChar;
