@@ -44,9 +44,10 @@ if (await exists("assets/" + FONT_REF)) {
   css = css.split(FONT_REF).join(fontUri);
 }
 
-const cssTag = /<link\s+rel="stylesheet"\s+href="assets\/style\.css"\s*\/?>/;
-const jsTag = /<script\s+src="assets\/main\.js"\s*><\/script>/;
-const linesTag = /<script\s+src="assets\/voice-lines\.js"\s*><\/script>/;
+// 允许带 ?v= 缓存版本号
+const cssTag = /<link\s+rel="stylesheet"\s+href="assets\/style\.css(?:\?[^"]*)?"\s*\/?>/;
+const jsTag = /<script\s+src="assets\/main\.js(?:\?[^"]*)?"\s*><\/script>/;
+const linesTag = /<script\s+src="assets\/voice-lines\.js(?:\?[^"]*)?"\s*><\/script>/;
 
 if (!cssTag.test(html) || !jsTag.test(html)) {
   throw new Error("index.html 里没找到预期的 <link> 或 <script> 标签，检查一下路径。");
