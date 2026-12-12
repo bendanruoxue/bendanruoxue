@@ -33,8 +33,16 @@ const exists = async (p) => {
 };
 
 const html = await read("index.html");
-const css = await read("assets/style.css");
-const js = await read("assets/main.js");
+let css = await read(join("assets", "style.css"));
+const js = await read(join("assets", "main.js"));
+
+// 手写字体也内嵌成 base64，单文件版才有手写效果
+const FONT_REF = "fonts/handwriting.woff2";
+if (await exists("assets/" + FONT_REF)) {
+  const fontBytes = await readFile(join(root, "assets", FONT_REF));
+  const fontUri = `data:font/woff2;base64,${fontBytes.toString("base64")}`;
+  css = css.split(FONT_REF).join(fontUri);
+}
 
 const cssTag = /<link\s+rel="stylesheet"\s+href="assets\/style\.css"\s*\/?>/;
 const jsTag = /<script\s+src="assets\/main\.js"\s*><\/script>/;

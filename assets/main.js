@@ -223,7 +223,7 @@
   var body = document.body;
   var opened = false;
 
-  var LINES = [
+  var LETTER_LINES = [
     { el: document.querySelector(".l1"), speed: 78 },
     { el: document.querySelector(".l2"), speed: 40 },
     { el: document.querySelector(".l3"), speed: 40 },
@@ -231,14 +231,14 @@
   ];
 
   // 先把文字存起来，再清空，等打字机逐字填回去
-  LINES.forEach(function (line) {
+  LETTER_LINES.forEach(function (line) {
     if (!line.el) return;
     line.text = (line.el.textContent || "").trim();
     line.el.textContent = "";
   });
 
   function typeLine(index, done) {
-    var line = LINES[index];
+    var line = LETTER_LINES[index];
     if (!line || !line.el) { done(); return; }
 
     var text = line.text;
@@ -261,7 +261,7 @@
   }
 
   function typeAll(index) {
-    if (index >= LINES.length) {
+    if (index >= LETTER_LINES.length) {
       var sign = document.querySelector(".sign");
       if (sign) sign.classList.add("show");
       return;
@@ -441,7 +441,7 @@
      文案与时间点在 assets/voice-lines.js 里，可手改
      --------------------------------------------------------- */
 
-  var LINES = (window.VOICE_LINES || []).slice().sort(function (a, b) { return a.t - b.t; });
+  var SUBTITLES = (window.VOICE_LINES || []).slice().sort(function (a, b) { return a.t - b.t; });
   var caption = document.getElementById("caption");
   var captionText = document.getElementById("captionText");
   var activeLine = -1;
@@ -508,11 +508,11 @@
   }
 
   function syncCaption(time) {
-    if (!caption || !LINES.length) return;
+    if (!caption || !SUBTITLES.length) return;
 
     var idx = -1;
-    for (var i = 0; i < LINES.length; i++) {
-      if (time >= LINES[i].t && time < LINES[i].end) { idx = i; break; }
+    for (var i = 0; i < SUBTITLES.length; i++) {
+      if (time >= SUBTITLES[i].t && time < SUBTITLES[i].end) { idx = i; break; }
     }
 
     if (idx === activeLine) return;
@@ -524,7 +524,7 @@
       return;
     }
 
-    var line = LINES[idx];
+    var line = SUBTITLES[idx];
     paintLine(line);
 
     // 整句模式才有容器级的弹入；逐字模式由每个字自己动
