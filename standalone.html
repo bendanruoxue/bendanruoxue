@@ -850,6 +850,25 @@ body.opened .voice-wrap {
   100% { opacity: 1; transform: none; }
 }
 
+/* 逐字弹出（最后那句用） */
+.cap-ch {
+  display: inline-block;
+  opacity: 0;
+  animation: capCh 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.35) forwards;
+  will-change: transform, opacity;
+}
+
+/* 暂停时，正在蹦的字也停在原地 */
+.caption.paused .cap-ch {
+  animation-play-state: paused;
+}
+
+@keyframes capCh {
+  0%   { opacity: 0; transform: translateY(12px) scale(0.5); filter: blur(7px); }
+  55%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
 /* =========================================================
    尊重「减少动态效果」系统设置
    ========================================================= */
@@ -1004,7 +1023,8 @@ window.VOICE_LINES = [
   { t: 22.74, end: 26.14, text: "考试的话，那就蒙的全对" },
   { t: 26.14, end: 27.97, text: "考的全会" },
   { t: 27.97, end: 33.05, text: "虽然我现在不在你的身边，但是这句话一直都在" },
-  { t: 33.05, end: 36.67, text: "你在我这永远都是个大！笨！蛋！" },
+  // char: true 时逐字弹出（其它行是整句弹出）
+  { t: 33.05, end: 36.67, text: "你在我这永远都是个大！笨！蛋！", char: true },
 ];
 
 </script>
@@ -1457,6 +1477,28 @@ window.VOICE_LINES = [
   var captionText = document.getElementById("captionText");
   var activeLine = -1;
 
+  // char: true 的行逐字弹出，节奏按这句的时长摊开
+  function paintLine(line) {
+    captionText.textContent = "";
+
+    if (!line.char) {
+      captionText.textContent = line.text;
+      return;
+    }
+
+    var chars = line.text.split("");
+    var span = Math.max(0.4, line.end - line.t);
+    var step = Math.min(0.2, span / (chars.length + 3));
+
+    for (var i = 0; i < chars.length; i++) {
+      var s = document.createElement("span");
+      s.className = "cap-ch";
+      s.textContent = chars[i];
+      s.style.animationDelay = (i * step).toFixed(3) + "s";
+      captionText.appendChild(s);
+    }
+  }
+
   function syncCaption(time) {
     if (!caption || !LINES.length) return;
 
@@ -1470,15 +1512,19 @@ window.VOICE_LINES = [
 
     if (idx === -1) {
       caption.classList.remove("show");
+      captionText.textContent = "";
       return;
     }
 
-    captionText.textContent = LINES[idx].text;
+    var line = LINES[idx];
+    paintLine(line);
 
-    // 重新触发一次弹入动画
+    // 整句模式才有容器级的弹入；逐字模式由每个字自己动
     captionText.classList.remove("pop");
-    void captionText.offsetWidth;
-    captionText.classList.add("pop");
+    if (!line.char) {
+      void captionText.offsetWidth;
+      captionText.classList.add("pop");
+    }
 
     caption.classList.add("show");
   }
@@ -1486,12 +1532,22 @@ window.VOICE_LINES = [
   if (audio) {
     audio.addEventListener("timeupdate", function () { syncCaption(audio.currentTime); });
     audio.addEventListener("seeked", function () { syncCaption(audio.currentTime); });
+
     audio.addEventListener("ended", function () {
       activeLine = -1;
-      if (caption) caption.classList.remove("show");
+      if (caption) {
+        caption.classList.remove("show");
+        captionText.textContent = "";
+      }
     });
+
     audio.addEventListener("pause", function () {
-      // 暂停时保留当前那句，方便回看
+      // 暂停时保留当前那句，逐字的动画也一起停住
+      if (caption) caption.classList.add("paused");
+    });
+
+    audio.addEventListener("play", function () {
+      if (caption) caption.classList.remove("paused");
     });
   }
 

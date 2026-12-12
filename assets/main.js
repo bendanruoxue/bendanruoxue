@@ -446,6 +446,28 @@
   var captionText = document.getElementById("captionText");
   var activeLine = -1;
 
+  // char: true 的行逐字弹出，节奏按这句的时长摊开
+  function paintLine(line) {
+    captionText.textContent = "";
+
+    if (!line.char) {
+      captionText.textContent = line.text;
+      return;
+    }
+
+    var chars = line.text.split("");
+    var span = Math.max(0.4, line.end - line.t);
+    var step = Math.min(0.2, span / (chars.length + 3));
+
+    for (var i = 0; i < chars.length; i++) {
+      var s = document.createElement("span");
+      s.className = "cap-ch";
+      s.textContent = chars[i];
+      s.style.animationDelay = (i * step).toFixed(3) + "s";
+      captionText.appendChild(s);
+    }
+  }
+
   function syncCaption(time) {
     if (!caption || !LINES.length) return;
 
@@ -459,15 +481,19 @@
 
     if (idx === -1) {
       caption.classList.remove("show");
+      captionText.textContent = "";
       return;
     }
 
-    captionText.textContent = LINES[idx].text;
+    var line = LINES[idx];
+    paintLine(line);
 
-    // 重新触发一次弹入动画
+    // 整句模式才有容器级的弹入；逐字模式由每个字自己动
     captionText.classList.remove("pop");
-    void captionText.offsetWidth;
-    captionText.classList.add("pop");
+    if (!line.char) {
+      void captionText.offsetWidth;
+      captionText.classList.add("pop");
+    }
 
     caption.classList.add("show");
   }
@@ -475,12 +501,22 @@
   if (audio) {
     audio.addEventListener("timeupdate", function () { syncCaption(audio.currentTime); });
     audio.addEventListener("seeked", function () { syncCaption(audio.currentTime); });
+
     audio.addEventListener("ended", function () {
       activeLine = -1;
-      if (caption) caption.classList.remove("show");
+      if (caption) {
+        caption.classList.remove("show");
+        captionText.textContent = "";
+      }
     });
+
     audio.addEventListener("pause", function () {
-      // 暂停时保留当前那句，方便回看
+      // 暂停时保留当前那句，逐字的动画也一起停住
+      if (caption) caption.classList.add("paused");
+    });
+
+    audio.addEventListener("play", function () {
+      if (caption) caption.classList.remove("paused");
     });
   }
 
