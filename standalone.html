@@ -1168,6 +1168,151 @@ body.lb-open { overflow: hidden; }
   .envelope { animation: none; }
 }
 
+/* =========================================================
+   细节精修
+   ========================================================= */
+
+/* 章节之间的金色分隔 */
+.orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 44px 22px;
+  color: rgba(224, 178, 92, 0.6);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.orn i {
+  display: block;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(224, 178, 92, 0.42), transparent);
+}
+
+/* 标题下面一道细金线 */
+.section-title {
+  position: relative;
+  padding-bottom: 22px;
+}
+
+.section-title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 44px;
+  height: 1px;
+  margin-left: -22px;
+  background: linear-gradient(90deg, transparent, rgba(224, 178, 92, 0.8), transparent);
+}
+
+/* 信纸内衬细边框，像真的信笺 */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(120, 100, 70, 0.16);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 卡片：金色细边 + 更柔的阴影 */
+.card {
+  border-color: rgba(224, 178, 92, 0.16);
+  box-shadow:
+    0 24px 54px -28px rgba(0, 0, 0, 0.92),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.card:hover {
+  border-color: rgba(224, 178, 92, 0.45);
+  box-shadow:
+    0 30px 60px -28px rgba(0, 0, 0, 0.95),
+    0 0 24px rgba(224, 178, 92, 0.12);
+}
+
+.card-no {
+  font-family: var(--serif);
+  letter-spacing: 0.34em;
+  color: rgba(224, 178, 92, 0.72);
+}
+
+.card h3 { letter-spacing: 0.08em; }
+
+/* 留白节奏统一 */
+.why { padding-top: 92px; padding-bottom: 80px; }
+.egg { padding-bottom: 54px; }
+
+/* 缩略图边线更克制 */
+.shot-btn { border-color: rgba(255, 255, 255, 0.09); }
+
+.shot-btn:hover {
+  border-color: rgba(224, 178, 92, 0.5);
+  box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.92);
+}
+
+/* 落款上下那条线换成暖色 */
+.credit {
+  border-top-color: rgba(224, 178, 92, 0.16);
+  border-bottom-color: rgba(224, 178, 92, 0.16);
+}
+
+/* 页脚更轻 */
+.foot { padding-bottom: 64px; }
+
+/* ---------- 精修二：收紧留白、给信纸打一束光 ---------- */
+
+.orn { padding: 30px 22px; }
+
+.why { padding-top: 72px; padding-bottom: 56px; }
+.egg { padding-bottom: 40px; }
+.comfort { padding: 18px 22px 36px; }
+.extra { padding: 16px 22px 56px; }
+
+.letter {
+  position: relative;
+  gap: 26px;
+  padding: 56px 20px 140px;
+}
+
+/* 信纸背后的一束暖光 */
+.letter::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(760px, 88vw);
+  height: 420px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(240, 200, 130, 0.16), transparent 68%);
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.letter .paper,
+.letter .scroll-cue { position: relative; z-index: 1; }
+
+.paper { max-width: 620px; }
+
+/* 卡片底色再暖一点，别像黑玻璃 */
+.card {
+  background:
+    linear-gradient(162deg, rgba(255, 236, 208, 0.075), rgba(255, 255, 255, 0.018));
+}
+
+/* 小标题的字距和字号更克制 */
+.card p { font-size: 14px; line-height: 2; color: rgba(170, 179, 208, 0.92); }
+.card-no { font-size: 10px; }
+
+/* 分隔符更轻 */
+.orn { color: rgba(224, 178, 92, 0.45); font-size: 8px; }
+
 </style>
 </head>
 <body class="locked">
@@ -1222,6 +1367,9 @@ body.lb-open { overflow: hidden; }
     <a class="scroll-cue" href="#why">往下还有一点 <span aria-hidden="true">↓</span></a>
   </section>
 
+
+  <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+
   <!-- ============ 第三幕：三张卡片 ============ -->
   <section class="why" id="why">
     <h2 class="section-title">还有三句，平时说不出口的</h2>
@@ -1247,12 +1395,18 @@ body.lb-open { overflow: hidden; }
     </div>
   </section>
 
+
+  <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+
   <!-- ============ 第四幕：彩蛋 ============ -->
   <section class="egg" id="egg">
     <p class="egg-title" id="eggTitle">这里有个按钮，别按。</p>
     <button class="btn" id="eggBtn">我就按</button>
     <p class="egg-note" id="eggNote">（真按了的话……也谢谢你按。）</p>
   </section>
+
+
+  <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
 
   <!-- ============ 第五幕：不开心的时候 ============ -->
   <section class="comfort" id="comfort">
