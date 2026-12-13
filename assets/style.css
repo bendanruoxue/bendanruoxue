@@ -785,6 +785,69 @@ body.opened .voice-wrap {
 .voice[data-state="error"] ~ .voice-label { color: #ffb3b8; }
 
 /* =========================================================
+   不开心的时候
+   ========================================================= */
+
+.comfort {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 26px 22px 40px;
+  text-align: center;
+}
+
+.comfort-lead {
+  margin: 0 0 16px;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  color: var(--muted);
+}
+
+.comfort-btn {
+  padding: 12px 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef1ff;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  cursor: pointer;
+  transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease, transform 0.25s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.comfort-btn:hover {
+  border-color: rgba(224, 178, 92, 0.6);
+  color: #ffe9b8;
+  background: rgba(224, 178, 92, 0.08);
+}
+
+.comfort-btn:active { transform: scale(0.96); }
+.comfort-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+
+.comfort-text {
+  margin: 22px auto 0;
+  max-width: 460px;
+  min-height: 3.2em;
+  font-family: "HandWrite", var(--serif);
+  font-size: clamp(19px, 3.6vw, 25px);
+  line-height: 1.72;
+  color: #f2d08a;
+  text-shadow: 0 0 26px rgba(224, 178, 92, 0.3);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.comfort-text.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================================
    彩蛋：信的原件
    ========================================================= */
 
@@ -893,12 +956,13 @@ body.opened .voice-wrap {
 
 .credit-name {
   margin: 0;
-  font-family: "HandWrite", var(--serif);
-  font-size: clamp(26px, 5vw, 38px);
-  letter-spacing: 0.1em;
-  text-indent: 0.1em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(21px, 4.2vw, 32px);
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
   color: #f2d08a;
-  text-shadow: 0 0 30px rgba(224, 178, 92, 0.35);
+  text-shadow: 0 0 26px rgba(224, 178, 92, 0.28);
 }
 
 /* 点击放大 */

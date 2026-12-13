@@ -178,6 +178,37 @@
       ctx.fill();
     }
 
+    // 点击后炸开的小雪花
+    for (var q = puffs.length - 1; q >= 0; q--) {
+      var pf = puffs[q];
+      pf.vy += 0.055 * dpr;
+      pf.vx *= 0.985;
+      pf.x += pf.vx;
+      pf.y += pf.vy;
+      pf.life -= pf.decay;
+
+      if (pf.life <= 0) { puffs.splice(q, 1); continue; }
+
+      ctx.beginPath();
+      ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255," + (pf.life * 0.85).toFixed(3) + ")";
+      ctx.fill();
+    }
+
+    // 划过留下的星光
+    if (bokehSprite) {
+      for (var sp = sparks.length - 1; sp >= 0; sp--) {
+        var sk = sparks[sp];
+        sk.life -= 0.05;
+
+        if (sk.life <= 0) { sparks.splice(sp, 1); continue; }
+
+        ctx.globalAlpha = sk.life * 0.45;
+        ctx.drawImage(bokehSprite, sk.x - sk.r, sk.y - sk.r, sk.r * 2, sk.r * 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // 彩纸
     for (var j = confetti.length - 1; j >= 0; j--) {
       var p = confetti[j];
@@ -556,6 +587,98 @@
 
     audio.addEventListener("play", function () {
       if (caption) caption.classList.remove("paused");
+    });
+  }
+
+  /* ---------------------------------------------------------
+     互动：点一下落雪、划过留星光、不开心的时候点一下
+     --------------------------------------------------------- */
+
+  var puffs = [];
+  var sparks = [];
+  var pressing = false;
+  var lastSpark = 0;
+
+  function spawnPuff(x, y) {
+    if (reduce) return;
+    for (var i = 0; i < 14; i++) {
+      var angle = Math.random() * Math.PI * 2;
+      var power = Math.random() * 2.6 + 0.5;
+      puffs.push({
+        x: x * dpr,
+        y: y * dpr,
+        vx: Math.cos(angle) * power * dpr,
+        vy: (Math.sin(angle) * power - 1.4) * dpr,
+        r: (Math.random() * 2.2 + 1.1) * dpr,
+        life: 1,
+        decay: Math.random() * 0.006 + 0.005
+      });
+    }
+  }
+
+  function spawnSpark(x, y) {
+    sparks.push({
+      x: x * dpr,
+      y: y * dpr,
+      r: (Math.random() * 11 + 9) * dpr,
+      life: 1
+    });
+  }
+
+  // 点在按钮、链接、图片上时不触发落雪，避免抢走点击
+  function onUI(el) {
+    return !!(el && el.closest && el.closest("button, a, input, textarea, .lightbox"));
+  }
+
+  window.addEventListener("pointerdown", function (e) {
+    if (onUI(e.target)) return;
+    pressing = true;
+    spawnPuff(e.clientX, e.clientY);
+  });
+
+  window.addEventListener("pointermove", function (e) {
+    if (!pressing) return;
+    var now = Date.now();
+    if (now - lastSpark < 32) return;
+    lastSpark = now;
+    spawnSpark(e.clientX, e.clientY);
+  });
+
+  window.addEventListener("pointerup", function () { pressing = false; });
+  window.addEventListener("pointercancel", function () { pressing = false; });
+
+  /* ---------------------------------------------------------
+     不开心的时候：随机一句话
+     --------------------------------------------------------- */
+
+  var COMFORT = [
+    "撑不住了就说，我在。",
+    "今天先难过，明天再说。",
+    "不许一个人硬扛。",
+    "难过也是可以很大声的。",
+    "不用急着好起来。",
+    "给你留了位置，什么时候来都行。",
+    "想说的时候再说，我等。",
+    "笨蛋也可以有撑不住的时候。"
+  ];
+
+  var comfortBtn = document.getElementById("comfortBtn");
+  var comfortText = document.getElementById("comfortText");
+  var comfortIdx = -1;
+
+  if (comfortBtn && comfortText) {
+    comfortBtn.addEventListener("click", function () {
+      var i = comfortIdx;
+      while (i === comfortIdx && COMFORT.length > 1) {
+        i = (Math.random() * COMFORT.length) | 0;
+      }
+      comfortIdx = i;
+
+      comfortText.classList.remove("show");
+      window.setTimeout(function () {
+        comfortText.textContent = COMFORT[i];
+        comfortText.classList.add("show");
+      }, 130);
     });
   }
 
