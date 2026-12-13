@@ -3,213 +3,28 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>若雪，见字如面</title>
-<meta name="description" content="一封没贴邮票的信，点开看看。" />
-<meta name="theme-color" content="#080b18" />
+<title>圣诞快乐</title>
+<meta name="description" content="一棵用粒子拼出来的圣诞树。" />
+<meta name="theme-color" content="#040807" />
 
 <meta property="og:type" content="website" />
-<meta property="og:title" content="若雪，见字如面" />
-<meta property="og:description" content="一封没贴邮票的信，点开看看。" />
+<meta property="og:title" content="圣诞快乐" />
+<meta property="og:description" content="一棵用粒子拼出来的圣诞树。" />
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="assets/style.css?v=mxl6ls6h" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/style.css?v=mxl8jfg3" />
 </head>
-<body class="locked">
+<body class="intro-page">
 
-<canvas id="fx" aria-hidden="true"></canvas>
-
-<div class="aurora" aria-hidden="true">
-  <span class="blob b1"></span>
-  <span class="blob b2"></span>
-  <span class="blob b3"></span>
-  <span class="grain"></span>
+<div class="intro" id="intro">
+  <canvas id="introCanvas" aria-hidden="true"></canvas>
+  <a class="intro-skip" id="introSkip" href="letter.html">跳过</a>
+  <a class="intro-go" id="introGo" href="letter.html" aria-hidden="true" aria-label="进入信封">
+    <span class="intro-go-arrow" aria-hidden="true">›</span>
+    <span class="intro-go-text">进来</span>
+  </a>
 </div>
 
-<main>
-
-  <!-- ============ 第一幕：信封 ============ -->
-  <section class="stage" id="stage">
-    <p class="eyebrow">一封没贴邮票的信</p>
-
-    <button class="envelope" id="envelope" aria-label="打开信封，看看里面写了什么">
-      <span class="env-shadow" aria-hidden="true"></span>
-      <span class="env-paper" aria-hidden="true"></span>
-      <span class="env-body" aria-hidden="true"></span>
-      <span class="env-flap" aria-hidden="true"></span>
-      <span class="env-seal" aria-hidden="true">✦</span>
-    </button>
-
-    <p class="hint" id="hint">点一下信封 ↑<br /><span class="hint-sub">里面有东西</span></p>
-  </section>
-
-  <!-- ============ 第二幕：信纸 ============ -->
-  <section class="letter" id="letter">
-    <article class="paper">
-      <div class="paper-top">
-        <span class="stamp">✦</span>
-        <span class="postmark">写于某个想起你的夜晚</span>
-      </div>
-
-      <p class="note-to">To：串烧若雪</p>
-
-      <h1 class="line l1">不开心要和我讲</h1>
-      <p class="line l2">我可不想让别人哄你</p>
-      <p class="line l3">你知道吧</p>
-      <p class="line l4">我们的关系已经算是家人了</p>
-      <p class="sign">—— <span class="sign-name">jun</span></p>
-
-      <div class="paper-foot">
-        <span>✧</span><span>✧</span><span>✧</span>
-      </div>
-    </article>
-
-    <a class="scroll-cue" href="#why">往下还有一点 <span aria-hidden="true">↓</span></a>
-  </section>
-
-
-  <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
-
-  <!-- ============ 第三幕：三张卡片 ============ -->
-  <section class="why" id="why">
-    <h2 class="section-title">还有三句，平时说不出口的</h2>
-
-    <div class="cards">
-      <article class="card" style="--d:0ms">
-        <span class="card-no">01</span>
-        <h3>认识你之后</h3>
-        <p>很多本来挺麻烦的事，因为有人一起吐槽，就莫名其妙变得没那么难了。</p>
-      </article>
-
-      <article class="card" style="--d:120ms">
-        <span class="card-no">02</span>
-        <h3>谢谢你</h3>
-        <p>谢谢你那些没什么理由的耐心，还有偶尔突然冒出来的、相当离谱的笑话。</p>
-      </article>
-
-      <article class="card" style="--d:240ms">
-        <span class="card-no">03</span>
-        <h3>想对你说</h3>
-        <p>以后也请多指教。好的坏的、有聊的无聊的，都可以来找我。</p>
-      </article>
-    </div>
-  </section>
-
-
-  <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
-
-  <!-- ============ 第四幕：彩蛋 ============ -->
-  <section class="egg" id="egg">
-    <p class="egg-title" id="eggTitle">这里有个按钮，别按。</p>
-    <button class="btn" id="eggBtn">我就按</button>
-    <p class="egg-note" id="eggNote">（真按了的话……也谢谢你按。）</p>
-  </section>
-
-
-  <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
-
-  <!-- ============ 第五幕：不开心的时候 ============ -->
-  <section class="comfort" id="comfort">
-    <p class="comfort-lead">如果哪天不太行</p>
-    <button class="comfort-btn" id="comfortBtn" type="button">点我一下</button>
-    <p class="comfort-text" id="comfortText"></p>
-  </section>
-
-  <!-- ============ 第六幕：信的原件 ============ -->
-  <section class="extra" id="extra">
-    <p class="extra-lead">信是亲手写的，一笔一笔。点开可以放大。</p>
-
-    <p class="group-name">写字</p>
-    <div class="gallery">
-      <figure class="shot">
-        <button class="shot-btn" type="button" data-full="assets/images/letter-1.jpg" aria-label="放大查看第一页">
-          <img src="assets/images/letter-1-thumb.jpg" alt="手写信第一页" loading="lazy" width="420" height="560" />
-        </button>
-      </figure>
-      <figure class="shot">
-        <button class="shot-btn" type="button" data-full="assets/images/letter-2.jpg" aria-label="放大查看第二页">
-          <img src="assets/images/letter-2-thumb.jpg" alt="手写信第二页" loading="lazy" width="420" height="560" />
-        </button>
-      </figure>
-      <figure class="shot">
-        <button class="shot-btn" type="button" data-full="assets/images/letter-3.jpg" aria-label="放大查看第三页">
-          <img src="assets/images/letter-3-thumb.jpg" alt="手写信第三页" loading="lazy" width="420" height="560" />
-        </button>
-      </figure>
-      <figure class="shot">
-        <button class="shot-btn" type="button" data-full="assets/images/letter-4.jpg" aria-label="放大查看第四页">
-          <img src="assets/images/letter-4-thumb.jpg" alt="手写信第四页" loading="lazy" width="420" height="560" />
-        </button>
-      </figure>
-    </div>
-
-    <div class="gallery gallery-desk">
-      <figure class="shot">
-        <p class="shot-name">画画</p>
-        <button class="shot-btn" type="button" data-full="assets/images/desk-2.jpg" aria-label="放大查看：画画">
-          <img src="assets/images/desk-2-thumb.jpg" alt="画的卡片" loading="lazy" width="420" height="315" />
-        </button>
-      </figure>
-      <figure class="shot">
-        <p class="shot-name">打印</p>
-        <button class="shot-btn" type="button" data-full="assets/images/desk-1.jpg" aria-label="放大查看：打印">
-          <img src="assets/images/desk-1-thumb.jpg" alt="打印的贴纸和卡片" loading="lazy" width="420" height="315" />
-        </button>
-      </figure>
-      <figure class="shot">
-        <p class="shot-name">网页制作</p>
-        <button class="shot-btn" type="button" data-full="assets/images/desk-3.jpg" aria-label="放大查看：网页制作">
-          <img src="assets/images/desk-3-thumb.jpg" alt="做网页时的屏幕" loading="lazy" width="420" height="315" />
-        </button>
-      </figure>
-    </div>
-
-    <div class="credit">
-      <p class="credit-line">监督 · 制作 · 网页制作 · 画画 · 写字 · 打印</p>
-      <p class="credit-name">都由小笨蛋完成</p>
-    </div>
-  </section>
-
-  <footer class="foot">
-    <p>Made with <span class="heart">♥</span> for 若雪</p>
-    <p class="foot-sub">2026 · 一个安静的小地方</p>
-  </footer>
-
-</main>
-
-<!-- 语音开关：拆信后出现在底部正中 -->
-<div class="voice-wrap">
-  <button class="voice" id="voice" type="button" data-state="idle" aria-pressed="false"
-          data-label-idle="打开语音祝福"
-          data-label-playing="语音祝福播放中"
-          data-label-error="语音没加载出来，点我重试">
-    <i class="t-play" aria-hidden="true"></i>
-    <i class="t-pause" aria-hidden="true"></i>
-  </button>
-  <p class="voice-label" id="voiceText">打开语音祝福</p>
-</div>
-
-<!-- 语音字幕：跟着音频一句一句出现 -->
-<div class="caption" id="caption" aria-live="polite" aria-atomic="true">
-  <p class="caption-text" id="captionText"></p>
-</div>
-
-<audio id="audio" src="assets/audio/christmas-wish.m4a" preload="metadata"></audio>
-
-<!-- 点击图片后的放大层 -->
-<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
-  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭">×</button>
-  <img id="lightboxImg" alt="" />
-  <p class="lightbox-hint">点空白处或按 Esc 关闭</p>
-</div>
-
-<noscript>
-  <style>body.locked { overflow: auto !important; } .stage { display: none !important; }</style>
-  <p style="color:#fff;padding:24px;text-align:center;font-family:sans-serif">
-    这封信需要 JavaScript 才能打开。不过想说的其实很简单：认识你挺好的。
-  </p>
-</noscript>
-
-<script src="assets/voice-lines.js?v=mxl6ls6h"></script>
-<script src="assets/main.js?v=mxl6ls6h"></script>
+<script src="assets/intro.js?v=mxl8jfg3"></script>
 </body>
 </html>
