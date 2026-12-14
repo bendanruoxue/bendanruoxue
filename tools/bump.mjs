@@ -14,7 +14,13 @@ for (const file of ["index.html", "letter.html"]) {
   const p = join(root, file);
   let html = await readFile(p, "utf8");
   const before = html;
+
+  // 资源版本号
   html = html.replace(/\?v=[A-Za-z0-9]+/g, "?v=" + v);
+
+  // 跳到信封页的链接也带版本号（微信对裸 URL 会拦，带参数的能过）
+  html = html.replace(/href="letter\.html(\?v=[A-Za-z0-9]+)?"/g, `href="letter.html?v=${v}"`);
+
   if (html !== before) {
     await writeFile(p, html, "utf8");
     console.log(file, "->", v);

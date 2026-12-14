@@ -68,7 +68,7 @@ if (await exists(IMG_DIR)) {
 const m = indexHtml.match(/<div class="intro" id="intro">[\s\S]*?\n<\/div>/);
 if (!m) throw new Error("index.html 里找不到开场块");
 
-let introBlock = m[0].replace(/href="letter\.html"/g, 'href="#"');
+let introBlock = m[0].replace(/href="letter\.html[^"]*"/g, 'href="#"');
 
 if (!html.includes('id="intro"')) {
   html = html.replace(/(<body[^>]*>)/, `$1\n${introBlock}\n`);
