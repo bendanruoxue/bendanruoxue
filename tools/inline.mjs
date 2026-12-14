@@ -1,5 +1,5 @@
 /**
- * 打包单文件版：把 letter.html 的全部资源内联，并把开场粒子树塞回最前面。
+ * 打包单文件版：把 index.html 的全部资源内联。
  *
  * 用法：node tools/inline.mjs
  * 输出：standalone.html（双击可看，音频、图片、字体、粒子树全在里面）
@@ -24,12 +24,11 @@ const exists = async (p) => {
   }
 };
 
-let html = await read("letter.html");
+let html = await read("index.html");
 let css = await read("assets/style.css");
 const mainJs = await read("assets/main.js");
 const linesJs = await read("assets/voice-lines.js");
 const introJs = await read("assets/intro.js");
-const indexHtml = await read("index.html");
 
 /* ---------- 字体 ---------- */
 const FONT_REF = "fonts/handwriting.woff2";
@@ -64,35 +63,23 @@ if (await exists(IMG_DIR)) {
   imgNote = `含图片 ${files.length} 张 ${Math.round(total / 1024)} KB`;
 }
 
-/* ---------- 把开场块塞回最前面 ---------- */
-const m = indexHtml.match(/<div class="intro" id="intro">[\s\S]*?\n<\/div>/);
-if (!m) throw new Error("index.html 里找不到开场块");
-
-let introBlock = m[0].replace(/href="letter\.html[^"]*"/g, 'href="#"');
-
-if (!html.includes('id="intro"')) {
-  html = html.replace(/(<body[^>]*>)/, `$1\n${introBlock}\n`);
-}
-
 /* ---------- 替换标签 ---------- */
 const cssTag = /<link\s+rel="stylesheet"\s+href="assets\/style\.css(?:\?[^"]*)?"\s*\/?>/;
 const jsTag = /<script\s+src="assets\/main\.js(?:\?[^"]*)?"\s*><\/script>/;
 const linesTag = /<script\s+src="assets\/voice-lines\.js(?:\?[^"]*)?"\s*><\/script>/;
+const introTag = /<script\s+src="assets\/intro\.js(?:\?[^"]*)?"\s*><\/script>/;
 
-if (!cssTag.test(html) || !jsTag.test(html) || !linesTag.test(html)) {
-  throw new Error("letter.html 里没找到预期的资源标签");
+if (!cssTag.test(html) || !jsTag.test(html) || !linesTag.test(html) || !introTag.test(html)) {
+  throw new Error("index.html 里没找到预期的资源标签");
 }
 
 const safe = (s) => s.replace(/<\/script/gi, "<\\/script");
 
-let out = html
+const out = html
   .replace(cssTag, `<style>\n${css}\n</style>`)
   .replace(linesTag, `<script>\n${safe(linesJs)}\n</script>`)
-  .replace(jsTag, `<script>\n${safe(mainJs)}\n</script>`)
-  .replace(
-    "</body>",
-    `<script>window.__INLINE__ = true;</script>\n<script>\n${safe(introJs)}\n</script>\n</body>`
-  );
+  .replace(introTag, `<script>\n${safe(introJs)}\n</script>`)
+  .replace(jsTag, `<script>\n${safe(mainJs)}\n</script>`);
 
 // 只看真实的标签/样式引用，注释里出现的 "assets/..." 不算
 const leftover = /(?:src|href)="assets\/|url\(\s*["']?assets\//.test(out);
